@@ -1,6 +1,6 @@
 [Setup]
 AppName=Randicor Supplier Portal
-AppVersion=1.0.0
+AppVersion=1.0.1
 DefaultDirName={localappdata}\Programs\RandicorSupplierPortal
 PrivilegesRequired=lowest
 OutputDir=..\dist

@@ -11,6 +11,7 @@ const data = ref({}),
 const form = reactive({
   model: "gpt-4.1-mini",
   source: "sample",
+  updateSource: "keep",
   sap: "",
   company: "",
   key: "",
@@ -54,6 +55,7 @@ async function refresh() {
       procurement: "products",
     }[role],
   );
+  if (role === "admin") form.model = data.value.model;
   if (role === "supplier") {
     history.value = await api("history");
     form.item = data.value.items[0]?.Material || "";
@@ -77,7 +79,7 @@ async function run(fn) {
   }
 }
 async function save(action, body) {
-  await api(
+  const result = await api(
     action,
     action === "login" ? { email: body.email, password: body.password } : body,
   );
@@ -85,7 +87,13 @@ async function save(action, body) {
   form.key = "";
   form.token = "";
   form.reason = "";
-  notice.value = "Saved successfully.";
+  notice.value = result.imported
+    ? "Imported " +
+      result.imported.lines +
+      " BOM lines and " +
+      result.imported.conditions +
+      " supplier conditions."
+    : "Saved successfully.";
   await refresh();
 }
 async function cost() {
@@ -263,19 +271,40 @@ onMounted(() => run(refresh));
         <summary>Settings</summary>
         <form
           @submit.prevent="
-            run(() => save('settings', { key: form.key, model: form.model }))
+            run(() =>
+              save('settings', {
+                key: form.key,
+                model: form.model,
+                source: form.updateSource,
+                sap: form.sap,
+                company: form.company,
+              }),
+            )
           "
         >
           <label
-            >New provider key<input
-              v-model="form.key"
-              type="password"
-              required /></label
+            >Replacement provider key (leave blank to keep the current
+            key)<input v-model="form.key" type="password" /></label
           ><label
             >Model<select v-model="form.model">
               <option>gpt-4.1-mini</option>
               <option>gpt-6-luna</option>
             </select></label
+          ><label
+            >Catalogue ({{ data.catalogueSize }} BOM lines)<select
+              v-model="form.updateSource"
+            >
+              <option value="keep">Keep current catalogue</option>
+              <option value="sample">Reload sample data</option>
+              <option value="folders">Import folders</option>
+            </select></label
+          ><template v-if="form.updateSource === 'folders'"
+            ><label
+              >SAP export folder<input v-model="form.sap" required /></label
+            ><label
+              >Company Excel folder<input
+                v-model="form.company"
+                required /></label></template
           ><button :disabled="busy">Test and save settings</button>
         </form>
       </details>

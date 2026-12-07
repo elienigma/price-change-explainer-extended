@@ -152,7 +152,7 @@ export default defineEventHandler(async (e) => {
     }
     const key = checked(
       z.string().min(1).max(500),
-      body.key || process.env.OPENAI_API_KEY,
+      body.key || process.env.OPENAI_API_KEY || (initialized && settings().key),
     );
     const model = checked(
       z.enum(models),
@@ -164,43 +164,68 @@ export default defineEventHandler(async (e) => {
       fail(400, "Provider key or model verification failed");
     }
     if (action === "testkey") return { ok: true };
-    if (action === "settings") {
-      saveSettings({ ...settings(), key, model });
-      return { ok: true };
-    }
-    const a = checked(account, body);
+    const a = action === "setup" ? checked(account, body) : null;
+    const source = checked(
+      z.enum(["sample", "folders", "keep"]),
+      body.source || (initialized ? "keep" : "sample"),
+    );
+    if (!initialized && source === "keep")
+      fail(400, "Choose sample data or source folders");
     let imported;
-    if (body.source === "folders") {
+    if (source !== "keep") {
       try {
-        imported = await readSources(
-          checked(z.string().min(1).max(500), body.sap),
-          checked(z.string().min(1).max(500), body.company),
-        );
+        imported =
+          source === "sample"
+            ? await readSources(
+                "sample_data/exports",
+                "sample_data/company_files",
+              )
+            : await readSources(
+                checked(z.string().min(1).max(500), body.sap),
+                checked(z.string().min(1).max(500), body.company),
+              );
       } catch {
-        fail(400, "Could not import the selected export and company folders");
+        fail(
+          400,
+          "Could not import the selected SAP export and company folders",
+        );
       }
     }
     transaction(db, () => {
-      if (db.prepare("SELECT id FROM users LIMIT 1").get())
+      if (a && db.prepare("SELECT id FROM users LIMIT 1").get())
         fail(409, "Already configured");
       if (imported)
         db.prepare("INSERT OR REPLACE INTO catalogue VALUES(1,?)").run(
           JSON.stringify(imported),
         );
-      else loadCatalogue(db);
+      const previous = initialized ? settings() : {};
       saveSettings({
+        ...previous,
         key,
         model,
-        source: body.source || "sample",
-        sap: imported ? body.sap : null,
-        company: imported ? body.company : null,
+        ...(source === "keep"
+          ? {}
+          : {
+              source,
+              sap: source === "folders" ? body.sap : null,
+              company: source === "folders" ? body.company : null,
+            }),
       });
+      if (!a) {
+        audit(user.id, "settings_updated", { source, model });
+        return;
+      }
       db.prepare(
         "INSERT INTO users(name,email,hash,role) VALUES(?,?,?,'admin')",
       ).run(a.name, a.email, bcrypt.hashSync(a.password, 12));
       audit(null, "bootstrap", {});
     });
-    return { ok: true };
+    return {
+      ok: true,
+      imported: imported
+        ? { lines: imported.lines.length, conditions: imported.prices.length }
+        : null,
+    };
   }
   if (action === "login") {
     const a = checked(
@@ -265,6 +290,8 @@ export default defineEventHandler(async (e) => {
   if (action === "accounts")
     return {
       vendors,
+      model: process.env.AI_MODEL || settings().model || models[0],
+      catalogueSize: data.lines.length,
       warnings: data.warnings || [],
       users: db
         .prepare("SELECT id,name,email,role,vendor,active FROM users")
@@ -300,8 +327,29 @@ export default defineEventHandler(async (e) => {
     return { ok: true };
   }
   const own = data.prices.filter((p) => p.Vendor === user.vendor);
-  if (action === "items")
-    return { items: own, currencies: Object.keys(data.rates) };
+  if (action === "items") {
+    const today = new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kuala_Lumpur",
+    });
+    const latest = db.prepare(
+      "SELECT price,currency,per,reason FROM submissions WHERE status='approved' AND vendor=? AND item=? AND effective<=? ORDER BY effective DESC LIMIT 1",
+    );
+    return {
+      items: own.map((p) => {
+        const q = latest.get(user.vendor, p.Material, today);
+        return q
+          ? {
+              ...p,
+              "Net price": q.price,
+              Crcy: q.currency,
+              Per: q.per,
+              reason: q.reason,
+            }
+          : p;
+      }),
+      currencies: Object.keys(data.rates),
+    };
+  }
   if (action === "history")
     return db
       .prepare("SELECT * FROM submissions WHERE vendor=? ORDER BY id DESC")
