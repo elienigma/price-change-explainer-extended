@@ -19,6 +19,6 @@ Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Win
 [Code]
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
- if (Step = usPostUninstall) and (MsgBox('Remove saved portal accounts, settings and prices?',mbConfirmation,MB_YESNO)=IDYES) then
+ if (Step = usPostUninstall) and (not UninstallSilent) and (MsgBox('Remove saved portal accounts, settings and prices?',mbConfirmation,MB_YESNO)=IDYES) then
    DelTree(ExpandConstant('{userappdata}\RandicorSupplierPortal\Data'),True,True,True);
 end;

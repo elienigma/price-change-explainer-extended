@@ -17,6 +17,9 @@ jobs:
         run: |
           $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           & $compiler.FullName "/DNodeExe=$((Get-Command node.exe).Source)" installer/portal.iss
+      - name: Test installed runtime
+        shell: pwsh
+        run: ./installer/smoke.ps1
       - uses: softprops/action-gh-release@v2
         with: {files: dist/*.exe}
 
