@@ -8,7 +8,7 @@ Choose this portal when suppliers and item managers can adopt a shared approval 
 
 ## Try the portal
 
-Open the Windows installer **RandicorSupplierPortalSetup.exe**, then open **Randicor Supplier Portal** from Start. First run asks for a provider key, model, data source and the first administrator. Choose **Use sample data** for the fictional 1.8 L rice cooker (200001). Local Windows users can browse to the SAP export and company folders instead.
+Download and open the [Windows installer](https://github.com/elienigma/price-change-explainer-extended/releases/latest/download/RandicorSupplierPortalSetup.exe), then open **Randicor Supplier Portal** from Start. First run asks for a provider key, model, data source and the first administrator. Choose **Use sample data** for the fictional 1.8 L rice cooker (200001). Local Windows users can browse to the SAP export and company folders instead.
 
 1. Test the key, create your administrator and sign in. Create a supplier account linked to MAJU TRADING, an item manager and a procurement account. Choose individual passwords of at least 12 characters.
 2. As the supplier, submit a new price for an assigned component with an effective date and a reason. The manager reviews any variance warning and approves or rejects with a comment.
@@ -16,7 +16,7 @@ Open the Windows installer **RandicorSupplierPortalSetup.exe**, then open **Rand
 
 [Watch the recorded browser journey](docs/demo.webm)
 
-<video controls src="docs/demo.webm" width="800"></video>
+![Supplier, manager and procurement walkthrough](docs/walkthrough.gif)
 
 For a production build with Docker, set a random setup token and run the following from this directory. Open http://localhost:43820 and use that token during setup.
 
