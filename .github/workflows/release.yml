@@ -1,0 +1,22 @@
+name: Windows installer
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm ci
+      - run: npm run build
+      - shell: pwsh
+        run: |
+          $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          & $compiler.FullName "/DNodeExe=$((Get-Command node.exe).Source)" installer/portal.iss
+      - uses: softprops/action-gh-release@v2
+        with: {files: dist/*.exe}
+

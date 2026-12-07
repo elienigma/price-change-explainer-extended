@@ -1,0 +1,37 @@
+{
+    "name": "price-change-explainer-extended",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "lint": "eslint lib scripts server tests",
+        "build": "nuxt build",
+        "typecheck": "nuxt typecheck",
+        "test": "node --test tests/*.test.mjs",
+        "start": "node .output/server/index.mjs",
+        "dev": "nuxt dev"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "MIT",
+    "type": "module",
+    "dependencies": {
+        "bcryptjs": "^3.0.3",
+        "csv-parse": "^7.0.3",
+        "decimal.js": "^10.6.0",
+        "nuxt": "^4.7.1",
+        "read-excel-file": "^5.8.8",
+        "vue": "^3.5.47",
+        "vue-router": "^4.6.5",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "eslint": "^10.16.0",
+        "playwright": "^1.65.2",
+        "typescript": "^6.0.3",
+        "vue-tsc": "^3.4.1"
+    },
+    "overrides": {
+        "tar": "8.0.2"
+    }
+}

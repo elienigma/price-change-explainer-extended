@@ -1,0 +1,13 @@
+services:
+  portal:
+    build: .
+    ports: ["127.0.0.1:${PORTAL_PORT:-43820}:3000"]
+    environment:
+      SETUP_TOKEN: ${SETUP_TOKEN:?Set a random operator setup token}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      HTTPS_ONLY: ${HTTPS_ONLY:-0}
+    volumes:
+      - portal-data:/app/state
+volumes:
+  portal-data: {}
+

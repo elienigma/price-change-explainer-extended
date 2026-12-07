@@ -1,0 +1,9 @@
+7 December 2026 | Node 24.19.0 | production Nitro server
+npm test: 4 passed, 0 failed.
+Browser flow: supplier submission, variance review, approval and procurement evidence.
+Raw sample: 61.6005 current MYR, 58.0214 FY2025 MYR.
+Exact costing: 100/1000 price bases, foreign currency, opposing vendors and future dates.
+Authenticated API workflow: duplicate and invalid quotes, supplier isolation, rejection,
+approval, provider outage fallback, SAP file export and SQLite restore.
+20 procurement accounts, five waves, 100 requests, sample report API p95: 48.7 ms.
+Docker Compose production build and /api/health passed on host port 43820.
